@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="URA Stock">
+<meta name="theme-color" content="#1F2A44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>URA Cashmere · Sales &amp; Stock</title>
+<style>
+:root{--navy:#1F2A44;--ink:#1d1d1f;--muted:#6b6f76;--line:#e4e0d9;--bg:#f6f3ee;--card:#fff;--accent:#8a6a3f;--ok:#2f7d4f;--warn:#b7791f;--bad:#b42318;--soft:#efeae2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+header#top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+header .brand{font-weight:600;letter-spacing:.04em;font-size:17px}
+header .sub{opacity:.7;font-size:13px}
+header .spacer{flex:1}
+#banner{display:none;background:#fff4e0;color:#7a4f00;padding:8px 16px;font-size:14px;border-bottom:1px solid #f0d9a8}
+#banner button{margin-left:8px}
+main#view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 24px}
+nav#tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs button{flex:1;border:0;background:none;padding:10px 4px 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav#tabs button .ic{display:block}
+nav#tabs button.on{color:var(--navy);font-weight:600}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.right{text-align:right}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-size:15px;min-height:44px;cursor:pointer}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--bad);border-color:#f1c6c2}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.45}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:90px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.f > span{padding-left:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:640px){.grid3{grid-template-columns:1fr 1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}
+tr.click:active{background:var(--soft)}
+.tblwrap{overflow-x:auto}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile.warn .v{color:var(--warn)} .tile.bad .v{color:var(--bad)}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.b-ok{background:#e6f4ec;color:var(--ok)} .b-warn{background:#fff1d6;color:#8a5a00} .b-bad{background:#fde7e5;color:var(--bad)} .b-mute{background:var(--soft);color:var(--muted)}
+/* sell */
+.sell{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.sell{grid-template-columns:1fr}}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.model{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;cursor:pointer;min-height:84px;font:inherit;color:inherit}
+.model:active{background:var(--soft)}
+.model .nm{font-weight:600}
+.cartline{border-bottom:1px solid var(--line);padding:10px 0}
+.cartline .top{display:flex;gap:8px;align-items:flex-start}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1}
+.qty span{min-width:26px;text-align:center;font-weight:600}
+.lineinputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.lineinputs input{min-height:38px;padding:6px 8px}
+.totals td{border:0;padding:3px 0}
+.totals .big td{font-size:18px;font-weight:700;padding-top:8px}
+/* matrix */
+.matrix th,.matrix td{text-align:center;padding:6px 4px}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.cell{min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;width:100%}
+.cell.out{color:var(--muted);background:var(--soft)}
+.cell.low{background:#fff1d6;border-color:#f0d9a8}
+.cell.neg{background:#fde7e5;border-color:#f1c6c2;color:var(--bad)}
+.cell.incart{outline:2px solid var(--accent)}
+.cell .c{display:block;font-size:11px;font-weight:500;color:var(--accent)}
+.modelcard{margin-bottom:12px}
+.mhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(20,22,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 12px 24px;overflow:auto;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:620px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal.wide{max-width:900px}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.modal .actions .left{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.sectiontitle{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+.sectiontitle h3{margin:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:120px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 12px;min-height:40px;font-size:14px}
+.seg button.on{background:var(--navy);color:#fff}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;color:#4a4a4a}
+.warnnote{background:#fff4e0;color:#7a4f00}
+.switch{display:flex;align-items:center;gap:8px;font-size:15px}
+.switch input{width:24px;height:24px;min-height:0}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand" id="brandName">URA Cashmere</div>
+  <div class="sub" id="tabTitle"></div>
+  <div class="spacer"></div>
+  <div class="sub" id="offline"></div>
+</header>
+<div id="banner"></div>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-tab="sell"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Sell</button>
+  <button data-tab="stock"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Stock</button>
+  <button data-tab="moves"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Stock in/out</button>
+  <button data-tab="sales"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>Sales</button>
+  <button data-tab="reports"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+  <button data-tab="settings"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   URA Cashmere – Sales & Stock (offline web app)
+   Data model mirrors URA_Cashmere_Inventory_Sales.xlsx:
+   Products / Stock Movements / Sales / Lists.
+   All data stays on this device (localStorage).
+   ============================================================ */
+const APP_VERSION = '1.0.0';
+const KEY = 'ura-cashmere-app-v1';
+const DEFAULT_MOVES = [
+  {name:'Opening stock',sign:1},{name:'Purchase / Stock in',sign:1},{name:'Adjustment +',sign:1},
+  {name:'Adjustment -',sign:-1},{name:'Damaged / Write-off',sign:-1},{name:'Gift / Sample out',sign:-1},{name:'Return to supplier',sign:-1}];
+const LIST_DEFS = [
+  ['categories','Categories'],['productTypes','Product Types'],['colors','Colors'],['sizes','Sizes'],
+  ['materials','Materials'],['channels','Channels'],['paymentMethods','Payment Methods'],['statuses','Statuses']];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const isBlank = v => v === '' || v === null || v === undefined || (typeof v === 'number' && isNaN(v));
+const num = v => { if (isBlank(v)) return null; const n = Number(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const r2 = n => Math.round(n * 100) / 100;
+
+/* ---------------- state ---------------- */
+function blankState(){
+  return {
+    version: 1,
+    settings: { shopName: 'URA Cashmere', currency: '', csvSep: ',', dateOrder: 'DMY', nextOrder: '' },
+    lists: { categories:[], productTypes:[], colors:[], sizes:[], materials:[], channels:[], paymentMethods:[], statuses:['Active','Pre-order','Discontinued'] },
+    moveTypes: clone(DEFAULT_MOVES),
+    products: [], movements: [], sales: [],
+    cart: null, lastBackup: null, createdAt: new Date().toISOString()
+  };
+}
+function loadState(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw), b = blankState();
+      d.settings = Object.assign(b.settings, d.settings || {});
+      d.lists = Object.assign(b.lists, d.lists || {});
+      d.moveTypes = d.moveTypes && d.moveTypes.length ? d.moveTypes : b.moveTypes;
+      for (const k of ['products','movements','sales']) d[k] = d[k] || [];
+      return d;
+    }
+  } catch (e) { console.error(e); }
+  return blankState();
+}
+let S = loadState();
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { alertBox('Could not save on this device (storage full?). Make a backup from Settings now.'); }
+  updateBanner();
+}
+
+/* ---------------- helpers ---------------- */
+function money(n){
+  if (n === null || n === undefined || isNaN(n)) return '–';
+  if (Math.abs(n) < 0.005) n = 0;
+  const s = Number(n).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  return S.settings.currency ? `${S.settings.currency} ${s}` : s;
+}
+const int = n => (n === null || n === undefined || isNaN(n)) ? '–' : Number(n).toLocaleString();
+const pct = n => (n === null || n === undefined || isNaN(n) || !isFinite(n)) ? '–' : (n*100).toFixed(1) + '%';
+const fdate = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return new Date(+y, +m-1, +d).toLocaleDateString(undefined, {day:'2-digit', month:'short', year:'numeric'}); };
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2200); }
+const prodBySku = () => { const m = {}; for (const p of S.products) m[p.sku] = p; return m; };
+const findProd = sku => S.products.find(p => p.sku === sku);
+const moveSign = type => { const m = S.moveTypes.find(x => x.name === type); return m ? Number(m.sign) : 0; };
+function addToList(key, val){
+  val = String(val || '').trim(); if (!val) return;
+  const L = S.lists[key]; if (!L.some(x => x.toLowerCase() === val.toLowerCase())) L.push(val);
+}
+function orderedVals(vals, listKey){
+  const L = S.lists[listKey] || [];
+  return [...new Set(vals)].sort((a,b) => { const ia = L.indexOf(a), ib = L.indexOf(b);
+    if (ia >= 0 && ib >= 0) return ia - ib; if (ia >= 0) return -1; if (ib >= 0) return 1; return String(a).localeCompare(String(b)); });
+}
+function stockMap(){
+  const m = {}; for (const p of S.products) m[p.sku] = {in:0, sold:0, oh:0};
+  for (const mv of S.movements){ const x = m[mv.sku] || (m[mv.sku] = {in:0,sold:0,oh:0}); x.in += (num(mv.qty)||0) * moveSign(mv.type); }
+  for (const s of S.sales){ const x = m[s.sku] || (m[s.sku] = {in:0,sold:0,oh:0}); x.sold += num(s.qty)||0; }
+  for (const k in m) m[k].oh = m[k].in - m[k].sold;
+  return m;
+}
+function alertOf(p, oh){
+  if (oh < 0) return {t:'CHECK (<0)', c:'b-bad'};
+  const rl = num(p.reorder);
+  if (p.status !== 'Discontinued' && rl !== null && oh <= rl) return {t:'REORDER', c:'b-warn'};
+  return {t:'OK', c:'b-ok'};
+}
+/* Sales line maths: identical to the workbook's Sales sheet */
+function lineCalc(l){
+  const p = findProd(l.sku);
+  const list = l.listPrice !== undefined && l.listPrice !== null ? l.listPrice : (p ? num(p.price) : null);
+  const ov = num(l.priceOverride);
+  const used = ov !== null ? ov : list;
+  const qty = num(l.qty) || 0;
+  const gross = used === null ? null : qty * used;
+  const disc = gross === null ? null : gross * ((num(l.discPct)||0)/100) + (num(l.discAmt)||0);
+  const net = gross === null ? null : gross - disc;
+  const cost = l.unitCost !== undefined && l.unitCost !== null ? l.unitCost : (p ? num(p.cost) : null);
+  const cogs = cost === null ? null : qty * cost;
+  const gp = (net === null || cogs === null) ? null : net - cogs;
+  return {list, used, qty, gross, disc, net, cost, cogs, gp, fees: num(l.fees)||0};
+}
+function nextOrderNo(){
+  if (!isBlank(S.settings.nextOrder)) return String(S.settings.nextOrder);
+  let max = 0; for (const s of S.sales){ const n = parseInt(s.order, 10); if (String(n) === String(s.order).trim() && n > max) max = n; }
+  return String(max + 1);
+}
+function bumpOrderNo(used){
+  const n = parseInt(used, 10);
+  if (String(n) === String(used).trim()) S.settings.nextOrder = String(n + 1);
+}
+function models(includeDiscontinued){
+  const g = {};
+  for (const p of S.products){
+    if (!includeDiscontinued && p.status === 'Discontinued') continue;
+    const k = p.name || '(no name)';
+    (g[k] = g[k] || {name:k, items:[]}).items.push(p);
+  }
+  return Object.values(g).sort((a,b) => a.name.localeCompare(b.name));
+}
+function selectOpts(vals, cur, blankLabel){
+  let h = blankLabel !== undefined ? `<option value="">${esc(blankLabel)}</option>` : '';
+  const all = [...vals]; if (cur && !all.includes(cur)) all.push(cur);
+  for (const v of all) h += `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`;
+  return h;
+}
+function datalist(id, vals){ return `<datalist id="${id}">${vals.map(v => `<option value="${esc(v)}">`).join('')}</datalist>`; }
+
+/* ---------------- modal ---------------- */
+function openModal(html, wide){
+  const wrap = document.createElement('div'); wrap.className = 'backdrop';
+  wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}">${html}</div>`;
+  $('#modalRoot').appendChild(wrap);
+  return wrap.querySelector('.modal');
+}
+function closeModal(){ const r = $('#modalRoot'); if (r.lastElementChild) r.lastElementChild.remove(); }
+function confirmBox(msg, ok='OK', danger=false){
+  return new Promise(res => {
+    const m = openModal(`<div style="white-space:pre-line">${esc(msg)}</div><div class="actions"><button class="btn" data-a="no">Cancel</button><button class="btn ${danger?'danger':'primary'}" data-a="yes">${esc(ok)}</button></div>`);
+    m.querySelector('[data-a=no]').onclick = () => { closeModal(); res(false); };
+    m.querySelector('[data-a=yes]').onclick = () => { closeModal(); res(true); };
+  });
+}
+function alertBox(msg){
+  const m = openModal(`<div style="white-space:pre-line">${esc(msg)}</div><div class="actions"><button class="btn primary">OK</button></div>`);
+  m.querySelector('button').onclick = closeModal;
+}
+
+/* ---------------- navigation ---------------- */
+const TITLES = {sell:'New sale', stock:'Inventory', moves:'Stock in / out', sales:'Sales history', reports:'Reports', settings:'Settings & data'};
+let TAB = 'sell';
+const UI = {
+  sellSearch:'', sellCat:'',
+  stockSearch:'', stockCat:'', stockColor:'', stockSize:'', stockAlerts:false, stockMode:'matrix', stockShowDisc:false,
+  moveSearch:'', moveType:'',
+  salesSearch:'', salesFrom:'', salesTo:'',
+  repPeriod:'month', repFrom:'', repTo:''
+};
+function go(tab){
+  TAB = tab;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#tabTitle').textContent = TITLES[tab];
+  $('#view').scrollTop = 0;
+  render();
+}
+function render(){ ({sell:renderSell, stock:renderStock, moves:renderMoves, sales:renderSales, reports:renderReports, settings:renderSettings})[TAB](); }
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+
+/* ================= SELL ================= */
+function getCart(){
+  if (!S.cart) S.cart = {lines:[], date:today(), order:'', channel:'', payment:'', fees:'', customer:'', notes:'', isReturn:false};
+  return S.cart;
+}
+function renderSell(){
+  const v = $('#view');
+  if (!S.products.length){
+    v.innerHTML = `<div class="card empty"><h3>No products yet</h3><p>Add your models, colors and sizes in the Stock tab first. Then they appear here to sell.</p><button class="btn primary" onclick="go('stock')">Go to Stock</button></div>`;
+    return;
+  }
+  const cats = orderedVals(S.products.filter(p => p.status !== 'Discontinued').map(p => p.category).filter(Boolean), 'categories');
+  v.innerHTML = `<div class="sell">
+    <section class="card">
+      <input type="search" id="sellSearch" placeholder="Search model, color, size or SKU" value="${esc(UI.sellSearch)}">
+      <div class="chips">${['', ...cats].map(c => `<button class="chip ${UI.sellCat===c?'on':''}" data-cat="${esc(c)}">${esc(c || 'All')}</button>`).join('')}</div>
+      <div id="sellModels" class="models"></div>
+    </section>
+    <section class="card" id="cart"></section>
+  </div>`;
+  $('#sellSearch').oninput = e => { UI.sellSearch = e.target.value; renderSellModels(); };
+  v.querySelectorAll('.chip').forEach(c => c.onclick = () => { UI.sellCat = c.dataset.cat; renderSell(); });
+  renderSellModels(); renderCart();
+}
+function renderSellModels(){
+  const st = stockMap(), q = UI.sellSearch.trim().toLowerCase();
+  const ms = models(false).filter(m => {
+    if (UI.sellCat && !m.items.some(p => p.category === UI.sellCat)) return false;
+    if (!q) return true;
+    return m.items.some(p => [p.name, p.sku, p.color, p.size, p.category, p.type].join(' ').toLowerCase().includes(q));
+  });
+  const box = $('#sellModels');
+  if (!ms.length){ box.innerHTML = `<div class="empty">No matching products.</div>`; return; }
+  box.innerHTML = ms.map((m, i) => {
+    const oh = m.items.reduce((a, p) => a + (st[p.sku]?.oh || 0), 0);
+    const prices = m.items.map(p => num(p.price)).filter(x => x !== null);
+    const pr = prices.length ? (Math.min(...prices) === Math.max(...prices) ? money(prices[0]) : `${money(Math.min(...prices))}–${money(Math.max(...prices))}`) : 'no price set';
+    const colors = new Set(m.items.map(p => p.color).filter(Boolean)).size;
+    return `<button class="model" data-i="${i}"><div class="nm">${esc(m.name)}</div>
+      <div class="small muted">${esc(m.items[0].category || '')}${colors ? ` · ${colors} color${colors>1?'s':''}` : ''}</div>
+      <div class="small">${pr}</div><div class="small ${oh>0?'':'muted'}">${int(oh)} in stock</div></button>`;
+  }).join('');
+  box.querySelectorAll('.model').forEach(b => b.onclick = () => openVariantPicker(ms[+b.dataset.i].name));
+}
+function matrixFor(items){
+  const colors = orderedVals(items.map(p => p.color || '—'), 'colors');
+  const sizes = orderedVals(items.map(p => p.size || '—'), 'sizes');
+  const at = (c, s) => items.find(p => (p.color || '—') === c && (p.size || '—') === s);
+  return {colors, sizes, at};
+}
+function openVariantPicker(name){
+  const m = openModal('', true);
+  const draw = () => {
+    const items = S.products.filter(p => (p.name || '(no name)') === name && p.status !== 'Discontinued');
+    const st = stockMap(), cart = getCart();
+    const inCart = sku => cart.lines.filter(l => l.sku === sku).reduce((a, l) => a + l.qty, 0);
+    const {colors, sizes, at} = matrixFor(items);
+    m.innerHTML = `<h2>${esc(name)}</h2><p class="small muted">Tap a color/size to add 1 to the sale. Numbers show units in stock.</p>
+      <div class="tblwrap"><table class="matrix"><tr><th></th>${sizes.map(s => `<th>${esc(s)}</th>`).join('')}</tr>
+      ${colors.map(c => `<tr><td><b>${esc(c)}</b></td>${sizes.map(s => { const p = at(c, s); if (!p) return '<td></td>';
+        const oh = st[p.sku]?.oh || 0, ic = inCart(p.sku), left = oh - (cart.isReturn ? -ic : ic);
+        const cls = left < 0 ? 'neg' : left === 0 ? 'out' : '';
+        return `<td><button class="cell ${cls} ${ic ? 'incart' : ''}" data-sku="${esc(p.sku)}">${int(oh)}${ic ? `<span class="c">${ic} in sale</span>` : ''}</button></td>`; }).join('')}</tr>`).join('')}
+      </table></div>
+      <div class="actions"><button class="btn primary" data-a="done">Done</button></div>`;
+    m.querySelectorAll('.cell').forEach(b => b.onclick = () => { addToCart(b.dataset.sku); draw(); });
+    m.querySelector('[data-a=done]').onclick = () => { closeModal(); renderSell(); };
+  };
+  draw();
+}
+function addToCart(sku){
+  const c = getCart(), p = findProd(sku);
+  const l = c.lines.find(x => x.sku === sku);
+  if (l) l.qty++; else c.lines.push({sku, qty:1, priceOverride: num(p.price) === null ? '' : '', discPct:'', discAmt:''});
+  save(); toast(`Added ${p.name} · ${p.color || ''} ${p.size || ''}`);
+}
+function cartTotals(c){
+  let gross = 0, disc = 0, net = 0, missing = false;
+  for (const l of c.lines){ const x = lineCalc(l); if (x.used === null) { missing = true; continue; } gross += x.gross; disc += x.disc; net += x.net; }
+  const sgn = c.isReturn ? -1 : 1;
+  return {gross: gross*sgn, disc: disc*sgn, net: net*sgn, missing};
+}
+function renderCart(){
+  const c = getCart(), box = $('#cart'); if (!box) return;
+  const st = stockMap();
+  if (!c.order) c.order = nextOrderNo();
+  const t = cartTotals(c);
+  box.innerHTML = `<div class="row"><h2 class="grow" style="margin:0">${c.isReturn ? 'Return' : 'Sale'}</h2>
+      <label class="switch"><input type="checkbox" id="cIsReturn" ${c.isReturn?'checked':''}> Return</label></div>
+    ${c.isReturn ? `<div class="note warnnote small" style="margin-top:8px">Return mode: items go back into stock and revenue is reduced. To return items from a sale made in this app, use Sales history › open the order › Return items.</div>` : ''}
+    <div id="cLines">${c.lines.length ? '' : `<div class="empty">Tap a model to add items.</div>`}
+    ${c.lines.map((l, i) => { const p = findProd(l.sku) || {}; const x = lineCalc(l); const oh = st[l.sku]?.oh || 0;
+      return `<div class="cartline"><div class="top"><div class="grow"><b>${esc(p.name || l.sku)}</b><div class="small muted">${esc([p.color, p.size].filter(Boolean).join(' · '))} · ${esc(l.sku)} · ${int(oh)} in stock</div></div>
+        <div class="qty"><button data-a="minus" data-i="${i}">−</button><span>${l.qty}</span><button data-a="plus" data-i="${i}">+</button></div></div>
+        <div class="lineinputs">
+          <label class="f"><span>Unit price${x.list !== null ? ` (list ${money(x.list)})` : ' (no list price)'}</span><input inputmode="decimal" data-f="priceOverride" data-i="${i}" value="${esc(l.priceOverride)}" placeholder="${x.list !== null ? esc(x.list) : 'enter price'}"></label>
+          <label class="f"><span>Discount %</span><input inputmode="decimal" data-f="discPct" data-i="${i}" value="${esc(l.discPct)}" placeholder="0"></label>
+          <label class="f"><span>Extra discount</span><input inputmode="decimal" data-f="discAmt" data-i="${i}" value="${esc(l.discAmt)}" placeholder="0"></label>
+        </div>
+        <div class="row small" style="margin-top:6px"><span class="grow muted">${x.used === null ? '<span class="badge b-bad">price needed</span>' : `Line total ${money((c.isReturn?-1:1) * x.net)}`}</span><button class="btn ghost sm danger" data-a="del" data-i="${i}">Remove</button></div>
+      </div>`; }).join('')}</div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="f"><span>Date</span><input type="date" id="cDate" value="${esc(c.date)}"></label>
+      <label class="f"><span>Order / receipt #</span><input id="cOrder" value="${esc(c.order)}"></label>
+      <label class="f"><span>Channel</span><input id="cChannel" list="dlCh" value="${esc(c.channel)}" placeholder="e.g. boutique, website"></label>
+      <label class="f"><span>Payment method</span><input id="cPay" list="dlPay" value="${esc(c.payment)}" placeholder="e.g. card, cash"></label>
+      <label class="f"><span>Card / channel fees (whole order)</span><input id="cFees" inputmode="decimal" value="${esc(c.fees)}" placeholder="optional"></label>
+      <label class="f"><span>Customer</span><input id="cCust" value="${esc(c.customer)}" placeholder="optional"></label>
+    </div>
+    <label class="f" style="margin-top:10px"><span>Notes</span><input id="cNotes" value="${esc(c.notes)}" placeholder="optional"></label>
+    ${datalist('dlCh', S.lists.channels)}${datalist('dlPay', S.lists.paymentMethods)}
+    ${c.lines.length > 1 ? `<div class="row" style="margin-top:10px"><input id="cAllPct" inputmode="decimal" placeholder="Discount % for all lines" style="flex:1"><button class="btn sm" id="cApplyPct">Apply to all</button></div>` : ''}
+    <table class="totals" style="margin-top:12px">
+      <tr><td>Gross</td><td class="n">${money(t.gross)}</td></tr>
+      <tr><td>Discounts</td><td class="n">${money(-t.disc)}</td></tr>
+      <tr class="big"><td>${c.isReturn ? 'Refund' : 'Total'}</td><td class="n">${money(t.net)}</td></tr>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn danger" id="cClear" ${c.lines.length ? '' : 'disabled'}>Clear</button>
+      <button class="btn primary grow" id="cDone" ${c.lines.length ? '' : 'disabled'}>${c.isReturn ? 'Record return' : 'Complete sale'}</button>
+    </div>`;
+  box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, a = b.dataset.a;
+    if (a === 'plus') c.lines[i].qty++;
+    if (a === 'minus') { c.lines[i].qty--; if (c.lines[i].qty <= 0) c.lines.splice(i, 1); }
+    if (a === 'del') c.lines.splice(i, 1);
+    save(); renderCart();
+  });
+  box.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { c.lines[+inp.dataset.i][inp.dataset.f] = inp.value.trim(); save(); renderCart(); });
+  const bind = (id, f) => { const el = $(id); el.onchange = () => { c[f] = el.value.trim(); save(); }; };
+  bind('#cDate','date'); bind('#cOrder','order'); bind('#cChannel','channel'); bind('#cPay','payment'); bind('#cFees','fees'); bind('#cCust','customer'); bind('#cNotes','notes');
+  $('#cIsReturn').onchange = e => { c.isReturn = e.target.checked; save(); renderSell(); };
+  if ($('#cApplyPct')) $('#cApplyPct').onclick = () => { const v = $('#cAllPct').value.trim(); c.lines.forEach(l => l.discPct = v); save(); renderCart(); };
+  $('#cClear').onclick = async () => { if (await confirmBox('Remove all items from this sale?', 'Clear', true)) { S.cart = null; save(); renderSell(); } };
+  $('#cDone').onclick = completeSale;
+}
+async function completeSale(){
+  const c = getCart();
+  ['date','order','channel','payment','fees','customer','notes'].forEach(f => { const id = {date:'#cDate',order:'#cOrder',channel:'#cChannel',payment:'#cPay',fees:'#cFees',customer:'#cCust',notes:'#cNotes'}[f]; if ($(id)) c[f] = $(id).value.trim(); });
+  if (!c.lines.length) return;
+  if (!c.date) return alertBox('Please enter the date.');
+  if (!c.order) return alertBox('Please enter an order / receipt number.');
+  const missing = c.lines.filter(l => lineCalc(l).used === null);
+  if (missing.length) return alertBox('Some items have no price. Type the unit price on those lines (or set a retail price on the product).');
+  if (!isBlank(c.fees) && num(c.fees) === null) return alertBox('Fees must be a number.');
+  for (const l of c.lines){ for (const f of ['priceOverride','discPct','discAmt']) if (!isBlank(l[f]) && num(l[f]) === null) return alertBox(`"${l[f]}" is not a number.`); }
+  if (!c.isReturn && S.sales.some(s => String(s.order) === String(c.order))) {
+    if (!await confirmBox(`Order # ${c.order} already exists. Save these lines under the same order number anyway?`, 'Save anyway')) return;
+  }
+  if (!c.isReturn){
+    const st = stockMap(), neg = [];
+    const need = {}; c.lines.forEach(l => need[l.sku] = (need[l.sku] || 0) + l.qty);
+    for (const k in need) if ((st[k]?.oh || 0) - need[k] < 0) { const p = findProd(k); neg.push(`${p.name} ${p.color||''} ${p.size||''} (in stock: ${st[k]?.oh || 0})`); }
+    if (neg.length && !await confirmBox(`Stock would go below zero for:\n${neg.join('\n')}\n\nThis usually means a delivery or opening count has not been entered. Save the sale anyway?`, 'Save anyway')) return;
+  }
+  const sgn = c.isReturn ? -1 : 1;
+  const calcs = c.lines.map(lineCalc);
+  const fees = num(c.fees) || 0, totNet = calcs.reduce((a, x) => a + Math.abs(x.net), 0);
+  let feeLeft = r2(fees);
+  const now = new Date().toISOString();
+  c.lines.forEach((l, i) => {
+    const p = findProd(l.sku), x = calcs[i];
+    let f = 0;
+    if (fees) { f = i === c.lines.length - 1 ? feeLeft : r2(totNet ? fees * Math.abs(x.net) / totNet : fees / c.lines.length); feeLeft = r2(feeLeft - f); }
+    S.sales.push({
+      id: uid(), date: c.date, order: c.order, sku: l.sku, qty: sgn * l.qty,
+      priceOverride: num(l.priceOverride), listPrice: num(p.price), unitCost: num(p.cost),
+      discPct: num(l.discPct), discAmt: num(l.discAmt) === null ? null : sgn * Math.abs(num(l.discAmt)),
+      channel: c.channel, payment: c.payment, fees: f || null, customer: c.customer,
+      notes: (c.isReturn ? 'Return' + (c.notes ? ' - ' : '') : '') + c.notes, createdAt: now
+    });
+  });
+  addToList('channels', c.channel); addToList('paymentMethods', c.payment);
+  bumpOrderNo(c.order);
+  const total = cartTotals(c).net, order = c.order, isRet = c.isReturn;
+  S.cart = null; save();
+  toast(isRet ? 'Return recorded' : `Sale ${order} saved · ${money(total)}`);
+  renderSell();
+}
+
+/* ================= STOCK ================= */
+function renderStock(){
+  const v = $('#view'), st = stockMap();
+  let units = 0, vc = 0, vr = 0, reorder = 0, neg = 0, noCost = 0;
+  for (const p of S.products){ const oh = st[p.sku]?.oh || 0; units += oh; vc += oh * (num(p.cost) || 0); vr += oh * (num(p.price) || 0);
+    const a = alertOf(p, oh).t; if (a === 'REORDER') reorder++; if (a === 'CHECK (<0)') neg++; if (num(p.cost) === null) noCost++; }
+  const all = S.products;
+  v.innerHTML = `
+    <div class="toolbar"><button class="btn primary" id="bNewModel">+ New model</button><button class="btn" id="bNewSku">+ Single SKU</button><button class="btn" id="bCount">Count / receive stock</button></div>
+    ${all.length ? `<div class="tiles">
+      <div class="tile"><div class="k">SKUs</div><div class="v">${int(all.length)}</div></div>
+      <div class="tile"><div class="k">Units on hand</div><div class="v">${int(units)}</div></div>
+      <div class="tile"><div class="k">Stock value at cost</div><div class="v">${money(vc)}</div></div>
+      <div class="tile"><div class="k">Stock value at retail</div><div class="v">${money(vr)}</div></div>
+      <div class="tile ${reorder?'warn':''}"><div class="k">To reorder</div><div class="v">${int(reorder)}</div></div>
+      <div class="tile ${neg?'bad':''}"><div class="k">Negative stock (check)</div><div class="v">${int(neg)}</div></div>
+    </div>${noCost ? `<div class="note small" style="margin-bottom:12px">${noCost} SKU${noCost>1?'s have':' has'} no unit cost yet, so stock value and margins are incomplete.</div>` : ''}
+    <div class="toolbar">
+      <input type="search" id="sSearch" placeholder="Search" value="${esc(UI.stockSearch)}">
+      <select id="sCat">${selectOpts(orderedVals(all.map(p=>p.category).filter(Boolean),'categories'), UI.stockCat, 'All categories')}</select>
+      <select id="sColor">${selectOpts(orderedVals(all.map(p=>p.color).filter(Boolean),'colors'), UI.stockColor, 'All colors')}</select>
+      <select id="sSize">${selectOpts(orderedVals(all.map(p=>p.size).filter(Boolean),'sizes'), UI.stockSize, 'All sizes')}</select>
+      <label class="switch small"><input type="checkbox" id="sAlerts" ${UI.stockAlerts?'checked':''}> Alerts only</label>
+      <label class="switch small"><input type="checkbox" id="sDisc" ${UI.stockShowDisc?'checked':''}> Show discontinued</label>
+      <div class="seg"><button data-m="matrix" class="${UI.stockMode==='matrix'?'on':''}">By model</button><button data-m="list" class="${UI.stockMode==='list'?'on':''}">List</button></div>
+    </div>
+    <div id="stockList"></div>` : `<div class="card empty"><h3>Start your catalogue</h3><p>Add each model once and pick its colors and sizes. The app creates one SKU per color and size, like the Products sheet in the workbook.<br>You can also import the Products sheet as CSV from Settings.</p></div>`}`;
+  $('#bNewModel').onclick = () => openModelForm();
+  $('#bNewSku').onclick = () => openProduct(null);
+  $('#bCount').onclick = () => openCountForm();
+  if (!all.length) return;
+  $('#sSearch').oninput = e => { UI.stockSearch = e.target.value; renderStockList(); };
+  for (const [id, k] of [['#sCat','stockCat'],['#sColor','stockColor'],['#sSize','stockSize']]) $(id).onchange = e => { UI[k] = e.target.value; renderStockList(); };
+  $('#sAlerts').onchange = e => { UI.stockAlerts = e.target.checked; renderStockList(); };
+  $('#sDisc').onchange = e => { UI.stockShowDisc = e.target.checked; renderStockList(); };
+  v.querySelectorAll('.seg button').forEach(b => b.onclick = () => { UI.stockMode = b.dataset.m; renderStock(); });
+  renderStockList();
+}
+function stockFilter(p, st){
+  if (!UI.stockShowDisc && p.status === 'Discontinued') return false;
+  if (UI.stockCat && p.category !== UI.stockCat) return false;
+  if (UI.stockColor && p.color !== UI.stockColor) return false;
+  if (UI.stockSize && p.size !== UI.stockSize) return false;
+  if (UI.stockAlerts && alertOf(p, st[p.sku]?.oh || 0).t === 'OK') return false;
+  const q = UI.stockSearch.trim().toLowerCase();
+  if (q && ![p.sku, p.name, p.category, p.type, p.color, p.size, p.material, p.collection, p.supplier].join(' ').toLowerCase().includes(q)) return false;
+  return true;
+}
+function renderStockList(){
+  const st = stockMap(), box = $('#stockList');
+  const items = S.products.filter(p => stockFilter(p, st));
+  if (!items.length){ box.innerHTML = `<div class="empty">Nothing matches these filters.</div>`; return; }
+  if (UI.stockMode === 'list'){
+    items.sort((a, b) => (a.name||'').localeCompare(b.name||'') || a.sku.localeCompare(b.sku));
+    box.innerHTML = `<div class="card tblwrap"><table><tr><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th class="n">On hand</th><th class="n">Cost</th><th class="n">Price</th><th>Alert</th></tr>
+      ${items.map(p => { const oh = st[p.sku]?.oh || 0, a = alertOf(p, oh);
+        return `<tr class="click" data-id="${p.id}"><td>${esc(p.sku)}</td><td>${esc(p.name)}${p.status !== 'Active' && p.status ? ` <span class="badge b-mute">${esc(p.status)}</span>` : ''}</td><td>${esc(p.color)}</td><td>${esc(p.size)}</td><td class="n"><b>${int(oh)}</b></td><td class="n">${money(num(p.cost))}</td><td class="n">${money(num(p.price))}</td><td><span class="badge ${a.c}">${a.t}</span></td></tr>`; }).join('')}
+    </table></div>`;
+    box.querySelectorAll('tr.click').forEach(r => r.onclick = () => openProduct(r.dataset.id));
+    return;
+  }
+  const groups = {}; for (const p of items) (groups[p.name || '(no name)'] = groups[p.name || '(no name)'] || []).push(p);
+  const names = Object.keys(groups).sort();
+  box.innerHTML = names.map((n, gi) => {
+    const its = groups[n], {colors, sizes, at} = matrixFor(its);
+    const tot = its.reduce((a, p) => a + (st[p.sku]?.oh || 0), 0);
+    const prices = [...new Set(its.map(p => num(p.price)).filter(x => x !== null))];
+    return `<div class="card modelcard"><div class="mhead"><h3 class="grow" style="margin:0">${esc(n)}</h3>
+        <span class="small muted">${esc([its[0].category, its[0].type, its[0].material].filter(Boolean).join(' · '))}</span>
+        <span class="small">${prices.length === 1 ? money(prices[0]) : prices.length ? 'mixed prices' : '<span class="muted">no price</span>'}</span>
+        <span class="badge b-mute">${int(tot)} units</span></div>
+      <div class="tblwrap"><table class="matrix"><tr><th></th>${sizes.map(s => `<th>${esc(s)}</th>`).join('')}<th>Total</th></tr>
+      ${colors.map(c => { let rt = 0; const cells = sizes.map(s => { const p = at(c, s); if (!p) return '<td></td>'; const oh = st[p.sku]?.oh || 0; rt += oh; const a = alertOf(p, oh).t;
+          return `<td><button class="cell ${a === 'CHECK (<0)' ? 'neg' : a === 'REORDER' ? 'low' : oh === 0 ? 'out' : ''}" data-id="${p.id}">${int(oh)}</button></td>`; }).join('');
+        return `<tr><td><b>${esc(c)}</b></td>${cells}<td><b>${int(rt)}</b></td></tr>`; }).join('')}
+      </table></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-g="${gi}" data-a="edit">Edit model</button><button class="btn sm" data-g="${gi}" data-a="add">Add colors / sizes</button><button class="btn sm" data-g="${gi}" data-a="count">Count / receive</button></div></div>`;
+  }).join('');
+  box.querySelectorAll('.cell').forEach(b => b.onclick = () => openProduct(b.dataset.id));
+  box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const n = names[+b.dataset.g];
+    if (b.dataset.a === 'edit') openModelEdit(n); if (b.dataset.a === 'add') openModelForm(n); if (b.dataset.a === 'count') openCountForm(n); });
+}
+
+/* SKU code helpers (suggested format CATEGORY-TYPE-COLOR-SIZE) */
+function code(s, n){
+  s = String(s || '').trim(); if (!s) return '';
+  const words = s.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  if (n === 'size'){ const t = s.replace(/\s+/g, '').toUpperCase(); return t.length <= 4 ? t : words.map(w => w[0]).join('').toUpperCase().slice(0, 3); }
+  return (words[0] || '').toUpperCase().slice(0, n);
+}
+function colorCodes(colors){
+  const used = {}, out = {};
+  for (const c of colors){ let k = code(c, 3); if (!k) k = 'X';
+    if (used[k]) { const letters = String(c).toUpperCase().replace(/[^A-Z]/g, ''); const alt = letters[0] + letters.slice(1).replace(/[AEIOU]/g, '').slice(0, 2); k = used[alt] ? k + (Object.keys(used).length + 1) : alt; }
+    used[k] = 1; out[c] = k; }
+  return out;
+}
+function chipPicker(id, listKey, selected){
+  const vals = orderedVals([...S.lists[listKey], ...selected], listKey);
+  return `<div class="chips" id="${id}">${vals.map(v => `<button type="button" class="chip ${selected.includes(v)?'on':''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+    <div class="row"><input id="${id}New" placeholder="Add another (type and tap Add)" style="flex:1"><button type="button" class="btn sm" id="${id}Add">Add</button></div>`;
+}
+function bindChipPicker(root, id, onChange){
+  const box = root.querySelector('#' + id);
+  const wire = () => box.querySelectorAll('.chip').forEach(ch => ch.onclick = () => { ch.classList.toggle('on'); onChange(); });
+  wire();
+  root.querySelector(`#${id}Add`).onclick = () => {
+    const inp = root.querySelector(`#${id}New`); const vals = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+    for (const v of vals){ if ([...box.querySelectorAll('.chip')].some(c => c.dataset.v.toLowerCase() === v.toLowerCase())) { [...box.querySelectorAll('.chip')].find(c => c.dataset.v.toLowerCase() === v.toLowerCase()).classList.add('on'); continue; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip on'; b.dataset.v = v; b.textContent = v; box.appendChild(b); }
+    inp.value = ''; wire(); onChange();
+  };
+  return () => [...box.querySelectorAll('.chip.on')].map(c => c.dataset.v);
+}
+function productFields(p, prefix){
+  return `<div class="grid2">
+    <label class="f"><span>Category</span><input id="${prefix}category" list="dlCat" value="${esc(p.category)}"></label>
+    <label class="f"><span>Product type</span><input id="${prefix}type" list="dlType" value="${esc(p.type)}"></label>
+    <label class="f"><span>Material / blend</span><input id="${prefix}material" list="dlMat" value="${esc(p.material)}"></label>
+    <label class="f"><span>Collection / season</span><input id="${prefix}collection" value="${esc(p.collection)}"></label>
+    <label class="f"><span>Supplier</span><input id="${prefix}supplier" value="${esc(p.supplier)}"></label>
+    <label class="f"><span>Status</span><select id="${prefix}status">${selectOpts(S.lists.statuses, p.status || 'Active')}</select></label>
+    <label class="f"><span>Unit cost</span><input id="${prefix}cost" inputmode="decimal" value="${esc(p.cost)}" placeholder="leave blank if unknown"></label>
+    <label class="f"><span>Retail price</span><input id="${prefix}price" inputmode="decimal" value="${esc(p.price)}" placeholder="leave blank if unknown"></label>
+    <label class="f"><span>Reorder level</span><input id="${prefix}reorder" inputmode="numeric" value="${esc(p.reorder)}" placeholder="optional"></label>
+  </div>
+  ${datalist('dlCat', S.lists.categories)}${datalist('dlType', S.lists.productTypes)}${datalist('dlMat', S.lists.materials)}`;
+}
+const PF = ['category','type','material','collection','supplier','status','cost','price','reorder'];
+function readFields(root, prefix){ const o = {}; for (const f of PF) o[f] = root.querySelector('#' + prefix + f).value.trim(); return o; }
+function checkNums(o){ for (const f of ['cost','price','reorder']) if (!isBlank(o[f]) && (num(o[f]) === null || num(o[f]) < 0)) return `${f === 'reorder' ? 'Reorder level' : f === 'cost' ? 'Unit cost' : 'Retail price'} must be a number of 0 or more.`; return null; }
+function rememberLists(o){ addToList('categories', o.category); addToList('productTypes', o.type); addToList('materials', o.material); addToList('colors', o.color); addToList('sizes', o.size); }
+
+function openModelForm(existingName){
+  const base = existingName ? (S.products.find(p => p.name === existingName) || {}) : {status:'Active'};
+  const exColors = existingName ? [...new Set(S.products.filter(p => p.name === existingName).map(p => p.color).filter(Boolean))] : [];
+  const exSizes = existingName ? [...new Set(S.products.filter(p => p.name === existingName).map(p => p.size).filter(Boolean))] : [];
+  const m = openModal(`<h2>${existingName ? 'Add colors / sizes to ' + esc(existingName) : 'New model'}</h2>
+    <p class="small muted">One SKU is created for every color × size you select${existingName ? '. Combinations that already exist are skipped' : ''}. Leave anything you don't know blank and fill it in later.</p>
+    <label class="f"><span>Model name *</span><input id="mName" value="${esc(existingName || '')}" ${existingName ? 'readonly' : ''} placeholder="e.g. the name used on the label or website"></label>
+    <div style="margin-top:10px">${productFields(base, 'm_')}</div>
+    <h3 style="margin-top:14px">Colors</h3>${chipPicker('mColors', 'colors', exColors)}
+    <h3 style="margin-top:14px">Sizes</h3>${chipPicker('mSizes', 'sizes', exSizes)}
+    <label class="f" style="margin-top:14px"><span>Style code (start of each SKU)</span><input id="mCode" placeholder="auto from category + type"></label>
+    <div id="mPreview" class="note small" style="margin-top:10px"></div>
+    <div class="actions"><button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Create SKUs</button></div>`, true);
+  if (existingName) {
+    const first = S.products.find(p => p.name === existingName);
+    const parts = first.sku.split('-'); if (parts.length >= 4) m.querySelector('#mCode').value = parts.slice(0, parts.length - 2).join('-');
+    m.querySelectorAll('#mColors .chip.on, #mSizes .chip.on').forEach(c => c.classList.remove('on'));
+  }
+  let getColors, getSizes;
+  const plan = () => {
+    const cat = m.querySelector('#m_category').value, typ = m.querySelector('#m_type').value;
+    const sc = m.querySelector('#mCode').value.trim().toUpperCase() || [code(cat, 2), code(typ, 3)].filter(Boolean).join('-') || 'SKU';
+    const colors = getColors(), sizes = getSizes(), cc = colorCodes(colors);
+    const rows = [];
+    const cs = colors.length ? colors : [''], ss = sizes.length ? sizes : [''];
+    for (const c of cs) for (const s of ss) {
+      const sku = [sc, c ? cc[c] : '', s ? code(s, 'size') : ''].filter(Boolean).join('-');
+      const exists = existingName && S.products.some(p => p.name === existingName && (p.color||'') === c && (p.size||'') === s);
+      const dup = !exists && (S.products.some(p => p.sku === sku) || rows.some(r => r.sku === sku));
+      rows.push({c, s, sku, exists, dup});
+    }
+    return {sc, rows};
+  };
+  const preview = () => { const {rows} = plan(); const nw = rows.filter(r => !r.exists);
+    m.querySelector('#mPreview').innerHTML = !getColors().length && !getSizes().length ? 'Pick at least one color or size (or both).' :
+      `${nw.length} SKU${nw.length===1?'':'s'} will be created: ${nw.slice(0, 12).map(r => `<code>${esc(r.sku)}</code>${r.dup ? ' <span class="badge b-bad">already used</span>' : ''}`).join(', ')}${nw.length > 12 ? ' …' : ''}`; };
+  getColors = bindChipPicker(m, 'mColors', preview); getSizes = bindChipPicker(m, 'mSizes', preview);
+  ['#m_category','#m_type','#mCode'].forEach(id => m.querySelector(id).oninput = preview);
+  preview();
+  m.querySelector('[data-a=cancel]').onclick = closeModal;
+  m.querySelector('[data-a=save]').onclick = () => {
+    const name = m.querySelector('#mName').value.trim(); if (!name) return alertBox('Please enter the model name.');
+    if (!getColors().length && !getSizes().length) return alertBox('Pick at least one color or size.');
+    const f = readFields(m, 'm_'); const err = checkNums(f); if (err) return alertBox(err);
+    const {rows} = plan(); const nw = rows.filter(r => !r.exists);
+    if (rows.some(r => r.dup)) return alertBox('Some SKUs are already used by other products. Change the style code to make them unique.');
+    if (!nw.length) return alertBox('All of these combinations already exist.');
+    for (const r of nw){ const p = {id: uid(), sku: r.sku, name, color: r.c, size: r.s, notes: '', ...f, createdAt: new Date().toISOString()}; S.products.push(p); rememberLists(p); }
+    getColors().forEach(c => addToList('colors', c)); getSizes().forEach(s => addToList('sizes', s));
+    save(); closeModal(); toast(`${nw.length} SKU${nw.length>1?'s':''} created`); render();
+  };
+}
+function openModelEdit(name){
+  const its = S.products.filter(p => (p.name || '(no name)') === name);
+  const same = f => { const vals = [...new Set(its.map(p => p[f] ?? ''))]; return vals.length === 1 ? vals[0] : ''; };
+  const base = {}; PF.forEach(f => base[f] = same(f));
+  const m = openModal(`<h2>Edit model</h2><p class="small muted">Changes apply to all ${its.length} SKUs of this model. Fields left blank where SKUs differ are not changed. To change one color/size only, tap its cell in the grid.</p>
+    <label class="f"><span>Model name</span><input id="eName" value="${esc(name)}"></label>
+    <div style="margin-top:10px">${productFields(base, 'e_')}</div>
+    <div class="actions"><button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Save</button></div>`, true);
+  m.querySelector('[data-a=cancel]').onclick = closeModal;
+  m.querySelector('[data-a=save]').onclick = () => {
+    const nn = m.querySelector('#eName').value.trim(); if (!nn) return alertBox('Model name cannot be empty.');
+    const f = readFields(m, 'e_'); const err = checkNums(f); if (err) return alertBox(err);
+    for (const p of its){ p.name = nn; for (const k of PF){ if (f[k] !== '' || base[k] !== '') p[k] = f[k]; } rememberLists(p); }
+    save(); closeModal(); toast('Model updated'); render();
+  };
+}
+function openProduct(id){
+  const isNew = !id; const p = isNew ? {status:'Active'} : S.products.find(x => x.id === id);
+  const st = stockMap()[p.sku] || {in:0, sold:0, oh:0};
+  const mv = isNew ? [] : S.movements.filter(x => x.sku === p.sku).sort((a, b) => b.date.localeCompare(a.date));
+  const sl = isNew ? [] : S.sales.filter(x => x.sku === p.sku).sort((a, b) => b.date.localeCompare(a.date));
+  const m = openModal(`<h2>${isNew ? 'New SKU' : esc(p.name)}</h2>
+    ${isNew ? '' : `<div class="tiles"><div class="tile"><div class="k">On hand</div><div class="v">${int(st.oh)}</div></div><div class="tile"><div class="k">Net stock in</div><div class="v">${int(st.in)}</div></div><div class="tile"><div class="k">Units sold</div><div class="v">${int(st.sold)}</div></div><div class="tile"><div class="k">Margin at full price</div><div class="v">${num(p.price) && num(p.cost) !== null ? pct((num(p.price) - num(p.cost)) / num(p.price)) : '–'}</div></div></div>`}
+    <div class="grid2">
+      <label class="f"><span>SKU *</span><input id="p_sku" value="${esc(p.sku)}" placeholder="e.g. SW-CRW-NAV-M"></label>
+      <label class="f"><span>Product name *</span><input id="p_name" list="dlNames" value="${esc(p.name)}"></label>
+      <label class="f"><span>Color</span><input id="p_color" list="dlCol" value="${esc(p.color)}"></label>
+      <label class="f"><span>Size</span><input id="p_size" list="dlSize" value="${esc(p.size)}"></label>
+    </div>
+    ${datalist('dlNames', [...new Set(S.products.map(x => x.name).filter(Boolean))])}${datalist('dlCol', S.lists.colors)}${datalist('dlSize', S.lists.sizes)}
+    <div style="margin-top:10px">${productFields(p, 'p_')}</div>
+    <label class="f" style="margin-top:10px"><span>Notes</span><input id="p_notes" value="${esc(p.notes)}"></label>
+    ${isNew ? '' : `<div class="sectiontitle"><h3>History</h3></div>
+      <div class="tblwrap"><table><tr><th>Date</th><th>What</th><th class="n">Qty</th><th>Ref</th></tr>
+      ${[...mv.map(x => ({d:x.date, w:x.type, q:(num(x.qty)||0)*moveSign(x.type), r:x.ref || x.counterparty})), ...sl.map(x => ({d:x.date, w:(num(x.qty) < 0 ? 'Return' : 'Sale') + (x.channel ? ' · ' + x.channel : ''), q:-(num(x.qty)||0), r:'#' + x.order}))]
+        .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 40).map(r => `<tr><td>${fdate(r.d)}</td><td>${esc(r.w)}</td><td class="n">${r.q > 0 ? '+' : ''}${int(r.q)}</td><td>${esc(r.r || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No movements or sales yet.</td></tr>'}
+      </table></div>`}
+    <div class="actions">${isNew ? '' : `<button class="btn danger left" data-a="del">Delete</button><button class="btn" data-a="move">Stock in/out</button>`}<button class="btn" data-a="cancel">Close</button><button class="btn primary" data-a="save">Save</button></div>`, true);
+  m.querySelector('[data-a=cancel]').onclick = closeModal;
+  m.querySelector('[data-a=save]').onclick = async () => {
+    const sku = m.querySelector('#p_sku').value.trim(), name = m.querySelector('#p_name').value.trim();
+    if (!sku || !name) return alertBox('SKU and product name are required.');
+    if (S.products.some(x => x.sku.toLowerCase() === sku.toLowerCase() && x !== p)) return alertBox('This SKU already exists. Each SKU must be unique.');
+    const f = readFields(m, 'p_'); const err = checkNums(f); if (err) return alertBox(err);
+    const old = p.sku;
+    if (!isNew && old !== sku) {
+      const n = S.movements.filter(x => x.sku === old).length + S.sales.filter(x => x.sku === old).length;
+      if (n && !await confirmBox(`Rename SKU ${old} to ${sku}? Its ${n} stock movements and sales will be updated too.`, 'Rename')) return;
+      S.movements.forEach(x => { if (x.sku === old) x.sku = sku; }); S.sales.forEach(x => { if (x.sku === old) x.sku = sku; });
+      if (S.cart) S.cart.lines.forEach(x => { if (x.sku === old) x.sku = sku; });
+    }
+    Object.assign(p, f, {sku, name, color: m.querySelector('#p_color').value.trim(), size: m.querySelector('#p_size').value.trim(), notes: m.querySelector('#p_notes').value.trim()});
+    if (isNew) { p.id = uid(); p.createdAt = new Date().toISOString(); S.products.push(p); }
+    rememberLists(p); save(); closeModal(); toast('Saved'); render();
+  };
+  if (!isNew){
+    m.querySelector('[data-a=move]').onclick = () => { closeModal(); openMoveForm(null, p.sku); };
+    m.querySelector('[data-a=del]').onclick = async () => {
+      if (mv.length || sl.length) return alertBox(`This SKU has ${mv.length} stock movements and ${sl.length} sales, so it can't be deleted (that would change your history). Set its status to Discontinued instead.`);
+      if (await confirmBox(`Delete SKU ${p.sku}?`, 'Delete', true)) { S.products = S.products.filter(x => x !== p); save(); closeModal(); render(); }
+    };
+  }
+}
+
+/* ================= STOCK MOVEMENTS ================= */
+function skuOptions(cur){
+  const ms = models(true);
+  return `<option value="">Choose…</option>` + ms.map(mo => `<optgroup label="${esc(mo.name)}">${mo.items.sort((a, b) => a.sku.localeCompare(b.sku)).map(p => `<option value="${esc(p.sku)}" ${p.sku === cur ? 'selected' : ''}>${esc([p.color, p.size].filter(Boolean).join(' · ') || p.sku)} — ${esc(p.sku)}</option>`).join('')}</optgroup>`).join('');
+}
+function renderMoves(){
+  const v = $('#view');
+  v.innerHTML = `<div class="toolbar"><button class="btn primary" id="bCount2">Count / receive by model</button><button class="btn" id="bMove">+ Single movement</button></div>
+    <div class="note small" style="margin-bottom:12px">Everything that changes stock except sales: opening counts, deliveries, adjustments after a stock count, damaged items, gifts and samples. Quantities are always positive; the type decides if stock goes up or down.</div>
+    <div class="toolbar"><input type="search" id="mvSearch" placeholder="Search SKU, product, supplier, ref" value="${esc(UI.moveSearch)}">
+      <select id="mvType">${selectOpts(S.moveTypes.map(x => x.name), UI.moveType, 'All types')}</select></div>
+    <div id="mvList"></div>`;
+  $('#bCount2').onclick = () => openCountForm();
+  $('#bMove').onclick = () => openMoveForm();
+  $('#mvSearch').oninput = e => { UI.moveSearch = e.target.value; renderMoveList(); };
+  $('#mvType').onchange = e => { UI.moveType = e.target.value; renderMoveList(); };
+  renderMoveList();
+}
+function renderMoveList(){
+  const pm = prodBySku(), q = UI.moveSearch.trim().toLowerCase();
+  const rows = S.movements.filter(x => (!UI.moveType || x.type === UI.moveType) && (!q || [x.sku, pm[x.sku]?.name, x.counterparty, x.ref, x.notes].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const box = $('#mvList');
+  if (!rows.length){ box.innerHTML = `<div class="card empty">${S.movements.length ? 'Nothing matches.' : 'No stock movements yet. Start with an opening stock count for each model.'}</div>`; return; }
+  box.innerHTML = `<div class="card tblwrap"><table><tr><th>Date</th><th>SKU</th><th>Product</th><th>Type</th><th class="n">Qty</th><th class="n">Unit cost</th><th class="n">Total</th><th>Supplier / ref</th></tr>
+    ${rows.slice(0, 500).map(x => { const s = moveSign(x.type) * (num(x.qty) || 0), p = pm[x.sku];
+      return `<tr class="click" data-id="${x.id}"><td>${fdate(x.date)}</td><td>${esc(x.sku)}</td><td>${p ? esc(p.name) + `<div class="small muted">${esc([p.color, p.size].filter(Boolean).join(' · '))}</div>` : '<span class="badge b-bad">SKU not in products</span>'}</td><td>${esc(x.type)}</td><td class="n"><b>${s > 0 ? '+' : ''}${int(s)}</b></td><td class="n">${money(num(x.unitCost))}</td><td class="n">${num(x.unitCost) === null ? '–' : money(num(x.unitCost) * (num(x.qty) || 0))}</td><td>${esc([x.counterparty, x.ref].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}
+  </table>${rows.length > 500 ? `<p class="small muted">Showing the latest 500 of ${rows.length}. Use search to narrow down.</p>` : ''}</div>`;
+  box.querySelectorAll('tr.click').forEach(r => r.onclick = () => openMoveForm(r.dataset.id));
+}
+function openMoveForm(id, sku){
+  if (!S.products.length) return alertBox('Add products first (Stock tab).');
+  const x = id ? S.movements.find(y => y.id === id) : {date: today(), sku: sku || '', type: '', qty: '', unitCost: '', counterparty: '', ref: '', notes: ''};
+  const m = openModal(`<h2>${id ? 'Edit' : 'New'} stock movement</h2>
+    <div class="grid2">
+      <label class="f"><span>Date *</span><input type="date" id="x_date" value="${esc(x.date)}"></label>
+      <label class="f"><span>Type *</span><select id="x_type">${selectOpts(S.moveTypes.map(t => t.name), x.type, 'Choose…')}</select></label>
+    </div>
+    <label class="f" style="margin-top:10px"><span>Product (SKU) *</span><select id="x_sku">${skuOptions(x.sku)}</select></label>
+    <div class="grid2" style="margin-top:10px">
+      <label class="f"><span>Quantity * (always positive)</span><input id="x_qty" inputmode="numeric" value="${esc(x.qty)}"></label>
+      <label class="f"><span>Unit cost paid</span><input id="x_cost" inputmode="decimal" value="${esc(x.unitCost ?? '')}" placeholder="for purchases, from the invoice"></label>
+      <label class="f"><span>Supplier / counterparty</span><input id="x_cp" value="${esc(x.counterparty)}"></label>
+      <label class="f"><span>Invoice / ref #</span><input id="x_ref" value="${esc(x.ref)}"></label>
+    </div>
+    <label class="f" style="margin-top:10px"><span>Notes</span><input id="x_notes" value="${esc(x.notes)}"></label>
+    <div class="actions">${id ? '<button class="btn danger left" data-a="del">Delete</button>' : ''}<button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Save</button></div>`);
+  m.querySelector('[data-a=cancel]').onclick = closeModal;
+  m.querySelector('[data-a=save]').onclick = () => {
+    const o = {date: m.querySelector('#x_date').value, type: m.querySelector('#x_type').value, sku: m.querySelector('#x_sku').value,
+      qty: m.querySelector('#x_qty').value.trim(), unitCost: m.querySelector('#x_cost').value.trim(), counterparty: m.querySelector('#x_cp').value.trim(), ref: m.querySelector('#x_ref').value.trim(), notes: m.querySelector('#x_notes').value.trim()};
+    if (!o.date || !o.type || !o.sku) return alertBox('Date, type and product are required.');
+    const q = num(o.qty); if (q === null || q <= 0 || !Number.isInteger(q)) return alertBox('Quantity must be a whole number above 0.');
+    if (!isBlank(o.unitCost) && num(o.unitCost) === null) return alertBox('Unit cost must be a number.');
+    o.qty = q; o.unitCost = num(o.unitCost);
+    if (id) Object.assign(x, o); else S.movements.push({id: uid(), createdAt: new Date().toISOString(), ...o});
+    save(); closeModal(); toast('Saved'); render();
+  };
+  if (id) m.querySelector('[data-a=del]').onclick = async () => { if (await confirmBox('Delete this stock movement?', 'Delete', true)) { S.movements = S.movements.filter(y => y !== x); save(); closeModal(); render(); } };
+}
+function openCountForm(name){
+  const ms = models(true);
+  if (!ms.length) return alertBox('Add products first.');
+  const m = openModal('', true);
+  let cur = name || ms[0].name;
+  const draw = () => {
+    const its = S.products.filter(p => (p.name || '(no name)') === cur), {colors, sizes, at} = matrixFor(its), st = stockMap();
+    const costs = [...new Set(its.map(p => num(p.cost)).filter(x => x !== null))];
+    const keep = id => m.querySelector(id)?.value;
+    const prev = {type: keep('#c_type') || 'Opening stock', date: keep('#c_date') || today(), cp: keep('#c_cp') || '', ref: keep('#c_ref') || '', cost: keep('#c_cost') ?? (costs.length === 1 ? String(costs[0]) : '')};
+    m.innerHTML = `<h2>Count / receive stock</h2>
+      <p class="small muted">Type how many units of each color and size. Leave a box empty for zero. Grey numbers show the stock the app has now.</p>
+      <div class="grid2">
+        <label class="f"><span>Model</span><select id="c_model">${ms.map(x => `<option ${x.name === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="f"><span>Type</span><select id="c_type">${selectOpts(S.moveTypes.map(t => t.name), prev.type)}</select></label>
+        <label class="f"><span>Date</span><input type="date" id="c_date" value="${esc(prev.date)}"></label>
+        <label class="f"><span>Unit cost paid</span><input id="c_cost" inputmode="decimal" value="${esc(prev.cost)}" placeholder="optional"></label>
+        <label class="f"><span>Supplier / counterparty</span><input id="c_cp" value="${esc(prev.cp)}"></label>
+        <label class="f"><span>Invoice / ref #</span><input id="c_ref" value="${esc(prev.ref)}"></label>
+      </div>
+      <div class="tblwrap" style="margin-top:12px"><table class="matrix"><tr><th></th>${sizes.map(s => `<th>${esc(s)}</th>`).join('')}</tr>
+        ${colors.map(c => `<tr><td><b>${esc(c)}</b></td>${sizes.map(s => { const p = at(c, s); return p ? `<td><input class="cq" data-sku="${esc(p.sku)}" inputmode="numeric" style="text-align:center;min-width:56px"><div class="small muted">${int(st[p.sku]?.oh || 0)}</div></td>` : '<td></td>'; }).join('')}</tr>`).join('')}
+      </table></div>
+      <div class="note small" style="margin-top:10px">Tip: for a stock count that differs from the app, use "Adjustment +" or "Adjustment -" with the difference.</div>
+      <div class="actions"><button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Save</button></div>`;
+    m.querySelector('#c_model').onchange = e => { cur = e.target.value; const c = m.querySelector('#c_cost'); c.value = ''; draw(); m.querySelector('#c_cost').value = (() => { const cs = [...new Set(S.products.filter(p => p.name === cur).map(p => num(p.cost)).filter(x => x !== null))]; return cs.length === 1 ? cs[0] : ''; })(); };
+    m.querySelector('[data-a=cancel]').onclick = closeModal;
+    m.querySelector('[data-a=save]').onclick = () => {
+      const type = m.querySelector('#c_type').value, date = m.querySelector('#c_date').value, cost = m.querySelector('#c_cost').value.trim();
+      if (!date) return alertBox('Please enter the date.');
+      if (!isBlank(cost) && num(cost) === null) return alertBox('Unit cost must be a number.');
+      const rows = []; let bad = false;
+      m.querySelectorAll('.cq').forEach(i => { const v = i.value.trim(); if (!v) return; const q = num(v); if (q === null || q < 0 || !Number.isInteger(q)) bad = true; else if (q > 0) rows.push({sku: i.dataset.sku, qty: q}); });
+      if (bad) return alertBox('Quantities must be whole numbers of 0 or more.');
+      if (!rows.length) return alertBox('Type at least one quantity.');
+      const now = new Date().toISOString();
+      for (const r of rows) S.movements.push({id: uid(), createdAt: now, date, type, sku: r.sku, qty: r.qty, unitCost: num(cost), counterparty: m.querySelector('#c_cp').value.trim(), ref: m.querySelector('#c_ref').value.trim(), notes: ''});
+      save(); closeModal(); toast(`${rows.reduce((a, r) => a + r.qty, 0)} units recorded (${type})`); render();
+    };
+  };
+  draw();
+}
+
+/* ================= SALES HISTORY ================= */
+function orders(list){
+  const g = {};
+  for (const s of list){ const k = s.date + '|' + s.order + '|' + ((num(s.qty) || 0) < 0 ? 'R' : 'S'); (g[k] = g[k] || {key: k, date: s.date, order: s.order, ret: (num(s.qty) || 0) < 0, lines: []}).lines.push(s); }
+  return Object.values(g).sort((a, b) => b.date.localeCompare(a.date) || String(b.lines[0].createdAt || '').localeCompare(String(a.lines[0].createdAt || '')));
+}
+function renderSales(){
+  const v = $('#view');
+  v.innerHTML = `<div class="toolbar"><input type="search" id="slSearch" placeholder="Search order #, customer, product, SKU" value="${esc(UI.salesSearch)}">
+    <label class="f"><span>From</span><input type="date" id="slFrom" value="${esc(UI.salesFrom)}"></label>
+    <label class="f"><span>To</span><input type="date" id="slTo" value="${esc(UI.salesTo)}"></label></div><div id="slList"></div>`;
+  $('#slSearch').oninput = e => { UI.salesSearch = e.target.value; renderSalesList(); };
+  $('#slFrom').onchange = e => { UI.salesFrom = e.target.value; renderSalesList(); };
+  $('#slTo').onchange = e => { UI.salesTo = e.target.value; renderSalesList(); };
+  renderSalesList();
+}
+function renderSalesList(){
+  const pm = prodBySku(), q = UI.salesSearch.trim().toLowerCase();
+  const list = S.sales.filter(s => (!UI.salesFrom || s.date >= UI.salesFrom) && (!UI.salesTo || s.date <= UI.salesTo));
+  let os = orders(list);
+  if (q) os = os.filter(o => o.lines.some(s => [s.order, s.customer, s.sku, pm[s.sku]?.name, s.channel, s.notes].join(' ').toLowerCase().includes(q)));
+  const box = $('#slList');
+  if (!os.length){ box.innerHTML = `<div class="card empty">${S.sales.length ? 'Nothing matches.' : 'No sales yet. Sales you complete in the Sell tab appear here.'}</div>`; return; }
+  let tot = 0; os.forEach(o => o.lines.forEach(s => tot += lineCalc(s).net || 0));
+  box.innerHTML = `<p class="small muted">${os.length} order${os.length > 1 ? 's' : ''} · net revenue ${money(tot)}</p>
+    <div class="card tblwrap"><table><tr><th>Date</th><th>Order #</th><th>Items</th><th>Channel / payment</th><th>Customer</th><th class="n">Net</th></tr>
+    ${os.slice(0, 300).map((o, i) => { const net = o.lines.reduce((a, s) => a + (lineCalc(s).net || 0), 0), units = o.lines.reduce((a, s) => a + (num(s.qty) || 0), 0);
+      return `<tr class="click" data-i="${i}"><td>${fdate(o.date)}</td><td>${esc(o.order)} ${o.ret ? '<span class="badge b-warn">return</span>' : ''}</td><td>${int(units)} · ${esc(o.lines.map(s => pm[s.sku]?.name || s.sku).filter((x, j, a) => a.indexOf(x) === j).join(', '))}</td><td>${esc([o.lines[0].channel, o.lines[0].payment].filter(Boolean).join(' · '))}</td><td>${esc(o.lines[0].customer || '')}</td><td class="n"><b>${money(net)}</b></td></tr>`; }).join('')}
+    </table></div>`;
+  box.querySelectorAll('tr.click').forEach(r => r.onclick = () => openOrder(os[+r.dataset.i].key));
+}
+function openOrder(key){
+  const o = orders(S.sales).find(x => x.key === key); if (!o) return;
+  const pm = prodBySku();
+  const sum = f => o.lines.reduce((a, s) => a + (lineCalc(s)[f] || 0), 0);
+  const noCost = o.lines.some(s => lineCalc(s).cogs === null);
+  const m = openModal(`<h2>${o.ret ? 'Return' : 'Order'} #${esc(o.order)}</h2>
+    <p class="muted small">${fdate(o.date)} · ${esc([o.lines[0].channel, o.lines[0].payment, o.lines[0].customer].filter(Boolean).join(' · '))}${o.lines[0].notes ? ' · ' + esc(o.lines[0].notes) : ''}</p>
+    <div class="tblwrap"><table><tr><th>Item</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Discount</th><th class="n">Net</th><th></th></tr>
+    ${o.lines.map((s, i) => { const x = lineCalc(s), p = pm[s.sku] || {};
+      return `<tr><td>${esc(p.name || s.sku)}<div class="small muted">${esc([p.color, p.size, s.sku].filter(Boolean).join(' · '))}</div></td><td class="n">${int(x.qty)}</td><td class="n">${money(x.used)}</td><td class="n">${x.disc ? money(x.disc) + (num(s.discPct) ? `<div class="small muted">${num(s.discPct)}%</div>` : '') : '–'}</td><td class="n">${money(x.net)}</td><td><button class="btn ghost sm danger" data-del="${i}">Delete</button></td></tr>`; }).join('')}
+    </table></div>
+    <table class="totals" style="margin-top:10px">
+      <tr><td>Gross</td><td class="n">${money(sum('gross'))}</td></tr><tr><td>Discounts</td><td class="n">${money(-sum('disc'))}</td></tr>
+      <tr class="big"><td>Net revenue</td><td class="n">${money(sum('net'))}</td></tr>
+      <tr><td class="muted">Cost of goods</td><td class="n muted">${noCost ? 'cost missing' : money(sum('cogs'))}</td></tr>
+      <tr><td class="muted">Fees</td><td class="n muted">${money(sum('fees'))}</td></tr>
+      <tr><td class="muted">Gross profit after fees</td><td class="n muted">${noCost ? '–' : money(sum('gp') - sum('fees'))}</td></tr>
+    </table>
+    <div class="actions"><button class="btn danger left" data-a="delall">Delete ${o.ret ? 'return' : 'order'}</button>${o.ret ? '' : '<button class="btn" data-a="ret">Return items</button>'}<button class="btn primary" data-a="close">Close</button></div>`, true);
+  m.querySelector('[data-a=close]').onclick = closeModal;
+  m.querySelector('[data-a=delall]').onclick = async () => { if (await confirmBox(`Delete ${o.ret ? 'return' : 'order'} #${o.order} (${o.lines.length} line${o.lines.length > 1 ? 's' : ''})? Stock goes back as if it never happened. Use this only for mistakes; for a real return use "Return items".`, 'Delete', true)) { const ids = new Set(o.lines.map(s => s.id)); S.sales = S.sales.filter(s => !ids.has(s.id)); save(); closeModal(); render(); } };
+  m.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const s = o.lines[+b.dataset.del]; if (await confirmBox('Delete this line? Use this only to fix a mistake.', 'Delete', true)) { S.sales = S.sales.filter(y => y !== s); save(); closeModal(); render(); if (o.lines.length > 1) openOrder(key); } });
+  if (!o.ret) m.querySelector('[data-a=ret]').onclick = () => { closeModal(); openReturn(o); };
+}
+function openReturn(o){
+  const pm = prodBySku();
+  const already = sku => -S.sales.filter(s => String(s.order) === String(o.order) && s.sku === sku && (num(s.qty) || 0) < 0).reduce((a, s) => a + (num(s.qty) || 0), 0);
+  const m = openModal(`<h2>Return items from #${esc(o.order)}</h2><p class="small muted">Items go back into stock and revenue is reduced, using the same price and discount as the original sale. If an item can't be resold, also record a "Damaged / Write-off" movement.</p>
+    <label class="f"><span>Return date</span><input type="date" id="r_date" value="${today()}"></label>
+    <div class="tblwrap" style="margin-top:10px"><table><tr><th>Item</th><th class="n">Sold</th><th class="n">Already returned</th><th class="n">Return now</th></tr>
+    ${o.lines.map((s, i) => { const p = pm[s.sku] || {}; return `<tr><td>${esc(p.name || s.sku)}<div class="small muted">${esc([p.color, p.size].filter(Boolean).join(' · '))}</div></td><td class="n">${int(s.qty)}</td><td class="n">${int(already(s.sku))}</td><td class="n"><input class="rq" data-i="${i}" inputmode="numeric" style="width:80px;text-align:center"></td></tr>`; }).join('')}
+    </table></div>
+    <label class="f" style="margin-top:10px"><span>Notes</span><input id="r_notes" placeholder="reason (optional)"></label>
+    <div class="actions"><button class="btn" data-a="cancel">Cancel</button><button class="btn primary" data-a="save">Record return</button></div>`, true);
+  m.querySelector('[data-a=cancel]').onclick = closeModal;
+  m.querySelector('[data-a=save]').onclick = () => {
+    const date = m.querySelector('#r_date').value, notes = m.querySelector('#r_notes').value.trim(); if (!date) return alertBox('Enter the return date.');
+    const rows = []; let err = '';
+    m.querySelectorAll('.rq').forEach(inp => { const v = inp.value.trim(); if (!v) return; const q = num(v), s = o.lines[+inp.dataset.i];
+      if (q === null || q <= 0 || !Number.isInteger(q)) err = 'Quantities must be whole numbers above 0.';
+      else if (q > (num(s.qty) || 0) - already(s.sku)) err = 'You can\'t return more than was sold.'; else rows.push({s, q}); });
+    if (err) return alertBox(err); if (!rows.length) return alertBox('Type how many to return.');
+    const now = new Date().toISOString();
+    for (const {s, q} of rows) S.sales.push({id: uid(), date, order: s.order, sku: s.sku, qty: -q, priceOverride: s.priceOverride, listPrice: s.listPrice, unitCost: s.unitCost,
+      discPct: s.discPct, discAmt: num(s.discAmt) === null ? null : -Math.abs(num(s.discAmt)) * q / (num(s.qty) || 1), channel: s.channel, payment: s.payment, fees: null, customer: s.customer,
+      notes: 'Return' + (notes ? ' - ' + notes : ''), createdAt: now});
+    save(); closeModal(); toast('Return recorded'); render();
+  };
+}
+
+/* ================= REPORTS ================= */
+function periodRange(){
+  const d = new Date(), y = d.getFullYear(), mo = d.getMonth();
+  const iso = x => `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+  switch (UI.repPeriod){
+    case 'today': return [today(), today()];
+    case 'month': return [iso(new Date(y, mo, 1)), iso(new Date(y, mo + 1, 0))];
+    case 'lastmonth': return [iso(new Date(y, mo - 1, 1)), iso(new Date(y, mo, 0))];
+    case 'year': return [`${y}-01-01`, `${y}-12-31`];
+    case 'lastyear': return [`${y-1}-01-01`, `${y-1}-12-31`];
+    case 'custom': return [UI.repFrom || '0000-01-01', UI.repTo || '9999-12-31'];
+    default: return ['0000-01-01', '9999-12-31'];
+  }
+}
+function renderReports(){
+  const v = $('#view'), [from, to] = periodRange(), pm = prodBySku();
+  const ls = S.sales.filter(s => s.date >= from && s.date <= to);
+  const K = {gross:0, disc:0, net:0, cogs:0, fees:0, units:0, ret:0, noCost:0};
+  const by = (key) => { const g = {}; for (const s of ls){ const k = key(s) || '(not set)', x = lineCalc(s); const r = g[k] = g[k] || {k, units:0, net:0, gp:0, cogs:0, fees:0, nc:false};
+    r.units += x.qty; r.net += x.net || 0; r.cogs += x.cogs || 0; r.gp += (x.net || 0) - (x.cogs || 0); r.fees += x.fees; if (x.cogs === null) r.nc = true; } return Object.values(g).sort((a, b) => b.net - a.net); };
+  for (const s of ls){ const x = lineCalc(s); K.gross += x.gross || 0; K.disc += x.disc || 0; K.net += x.net || 0; K.cogs += x.cogs || 0; K.fees += x.fees; K.units += x.qty; if (x.qty < 0) K.ret -= x.qty; if (x.cogs === null) K.noCost++; }
+  const gp = K.net - K.cogs, nOrders = new Set(ls.filter(s => (num(s.qty) || 0) > 0).map(s => s.date + '|' + s.order)).size;
+  const tbl = (title, rows, label) => `<div class="card" style="margin-bottom:12px"><h3>${title}</h3>${rows.length ? `<div class="tblwrap"><table><tr><th>${label}</th><th class="n">Units</th><th class="n">Net revenue</th><th class="n">Gross profit</th><th class="n">Margin</th><th class="n">% of revenue</th><th class="n">Fees</th></tr>
+    ${rows.map(r => `<tr><td>${esc(r.k)}</td><td class="n">${int(r.units)}</td><td class="n">${money(r.net)}</td><td class="n">${r.nc ? '<span class="muted small">cost missing</span>' : money(r.gp)}</td><td class="n">${r.net && !r.nc ? pct(r.gp / r.net) : '–'}</td><td class="n">${K.net ? pct(r.net / K.net) : '–'}</td><td class="n">${money(r.fees)}</td></tr>`).join('')}</table></div>` : '<div class="muted small">No sales in this period.</div>'}</div>`;
+  const P = [['today','Today'],['month','This month'],['lastmonth','Last month'],['year','This year'],['lastyear','Last year'],['all','All time'],['custom','Custom']];
+  v.innerHTML = `<div class="toolbar"><div class="seg">${P.map(([k, l]) => `<button data-p="${k}" class="${UI.repPeriod === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${UI.repPeriod === 'custom' ? `<input type="date" id="rFrom" value="${esc(UI.repFrom)}" style="width:auto"><input type="date" id="rTo" value="${esc(UI.repTo)}" style="width:auto">` : ''}</div>
+    ${K.noCost ? `<div class="note warnnote small" style="margin-bottom:12px">${K.noCost} sales line${K.noCost > 1 ? 's have' : ' has'} no unit cost (product cost was blank), so cost of goods and profit are understated.</div>` : ''}
+    <div class="tiles">
+      <div class="tile"><div class="k">Net revenue</div><div class="v">${money(K.net)}</div></div>
+      <div class="tile"><div class="k">Gross sales</div><div class="v">${money(K.gross)}</div></div>
+      <div class="tile"><div class="k">Discounts (${K.gross ? pct(K.disc / K.gross) : '–'})</div><div class="v">${money(K.disc)}</div></div>
+      <div class="tile"><div class="k">Cost of goods sold</div><div class="v">${money(K.cogs)}</div></div>
+      <div class="tile"><div class="k">Gross profit (${K.net ? pct(gp / K.net) : '–'})${K.noCost ? ' *' : ''}</div><div class="v">${money(gp)}</div></div>
+      <div class="tile"><div class="k">Fees</div><div class="v">${money(K.fees)}</div></div>
+      <div class="tile"><div class="k">Profit after fees</div><div class="v">${money(gp - K.fees)}</div></div>
+      <div class="tile"><div class="k">Units sold (net)</div><div class="v">${int(K.units)}</div></div>
+      <div class="tile"><div class="k">Units returned</div><div class="v">${int(K.ret)}</div></div>
+      <div class="tile"><div class="k">Orders · avg order</div><div class="v">${int(nOrders)} · ${nOrders ? money(K.net / nOrders) : '–'}</div></div>
+    </div>
+    ${tbl('By category', by(s => pm[s.sku]?.category), 'Category')}
+    ${tbl('By channel', by(s => s.channel), 'Channel')}
+    ${tbl('By payment method', by(s => s.payment), 'Payment')}
+    ${tbl('By model', by(s => pm[s.sku]?.name || s.sku).slice(0, 25), 'Model')}
+    ${tbl('By color', by(s => pm[s.sku]?.color), 'Color')}`;
+  v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { UI.repPeriod = b.dataset.p; renderReports(); });
+  if ($('#rFrom')) { $('#rFrom').onchange = e => { UI.repFrom = e.target.value; renderReports(); }; $('#rTo').onchange = e => { UI.repTo = e.target.value; renderReports(); }; }
+}
+
+/* ================= SETTINGS / DATA ================= */
+function renderSettings(){
+  const v = $('#view'), s = S.settings;
+  const lb = S.lastBackup ? `Last backup: ${new Date(S.lastBackup).toLocaleString()}` : 'No backup made yet.';
+  v.innerHTML = `
+  <div class="card" style="margin-bottom:12px"><h3>Backup (do this every week)</h3>
+    <p class="small">Everything is stored only on this iPad, inside this app. If the app is deleted or Safari's website data is cleared, the data is gone. A backup file lets you restore it on this or another device. Save it to iCloud Drive or email it to yourself.</p>
+    <p class="small muted">${lb}</p>
+    <div class="row"><button class="btn primary" id="bBackup">Save backup file</button><button class="btn" id="bRestore">Restore from backup…</button></div></div>
+
+  <div class="card" style="margin-bottom:12px"><h3>Export to Excel</h3>
+    <p class="small">CSV files with exactly the same columns as the sheets in <b>URA_Cashmere_Inventory_Sales.xlsx</b> (Products, Stock Movements, Sales). The grey formula columns are left empty, so in Excel you can copy the rows, click the first empty row of the matching sheet and use <i>Paste Special › Skip blanks</i>: the workbook's formulas stay and calculate everything.</p>
+    <label class="switch small" style="margin:8px 0"><input type="checkbox" id="xCalc"> Fill the calculated columns too (for reading the file on its own, not for pasting)</label>
+    <div class="row"><button class="btn primary" id="xAll">Export all 3 files</button><button class="btn" data-x="products">Products</button><button class="btn" data-x="movements">Stock Movements</button><button class="btn" data-x="sales">Sales</button></div>
+    <div class="row small" style="margin-top:10px"><label class="f"><span>Sales from (optional)</span><input type="date" id="xFrom"></label><label class="f"><span>Sales to (optional)</span><input type="date" id="xTo"></label></div></div>
+
+  <div class="card" style="margin-bottom:12px"><h3>Import from Excel (CSV)</h3>
+    <p class="small">Save a sheet of the workbook as CSV and import it here. Columns are matched by their header names, so the same layout works both ways. Products with an existing SKU are updated; rows marked as examples are skipped. Movements and sales are added to what is already here.</p>
+    <div class="row"><button class="btn" data-i="products">Import Products…</button><button class="btn" data-i="movements">Import Stock Movements…</button><button class="btn" data-i="sales">Import Sales…</button></div></div>
+
+  <div class="card" style="margin-bottom:12px"><h3>General</h3>
+    <div class="grid2">
+      <label class="f"><span>Business name</span><input id="sName" value="${esc(s.shopName)}"></label>
+      <label class="f"><span>Currency symbol (shown only, not exported)</span><input id="sCur" value="${esc(s.currency)}" placeholder="e.g. € or $ (blank = none)"></label>
+      <label class="f"><span>Next order / receipt #</span><input id="sNext" value="${esc(s.nextOrder)}" placeholder="auto: highest number + 1"></label>
+      <label class="f"><span>CSV format</span><select id="sSep"><option value="," ${s.csvSep === ',' ? 'selected' : ''}>Comma, decimal point (English Excel)</option><option value=";" ${s.csvSep === ';' ? 'selected' : ''}>Semicolon, decimal comma (Italian/European Excel)</option></select></label>
+      <label class="f"><span>Dates in imported CSV files</span><select id="sDO"><option value="DMY" ${s.dateOrder === 'DMY' ? 'selected' : ''}>Day/Month/Year</option><option value="MDY" ${s.dateOrder === 'MDY' ? 'selected' : ''}>Month/Day/Year</option></select></label>
+    </div></div>
+
+  <div class="card" style="margin-bottom:12px"><h3>Dropdown lists</h3>
+    <p class="small muted">Same lists as the Lists sheet. One value per line. New values you type elsewhere in the app are added here automatically.</p>
+    <div class="grid2">${LIST_DEFS.map(([k, l]) => `<label class="f"><span>${l}</span><textarea data-list="${k}">${esc(S.lists[k].join('\n'))}</textarea></label>`).join('')}
+      <label class="f"><span>Movement types (name | +1 or -1)</span><textarea id="sMoves">${esc(S.moveTypes.map(t => `${t.name} | ${t.sign > 0 ? '+1' : '-1'}`).join('\n'))}</textarea></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="bSaveLists">Save lists</button></div></div>
+
+  <div class="card"><h3>Danger zone</h3><p class="small muted">App version ${APP_VERSION}. ${S.products.length} products, ${S.movements.length} stock movements, ${S.sales.length} sales lines stored.</p>
+    <button class="btn danger" id="bErase">Erase all data on this device…</button></div>
+  <input type="file" id="fileIn" accept=".csv,.json,text/csv,application/json,text/plain" style="display:none">`;
+  const bindS = (id, k) => $(id).onchange = e => { S.settings[k] = e.target.value.trim(); save(); if (k === 'shopName') $('#brandName').textContent = S.settings.shopName || 'URA Cashmere'; };
+  bindS('#sName', 'shopName'); bindS('#sCur', 'currency'); bindS('#sNext', 'nextOrder'); bindS('#sSep', 'csvSep'); bindS('#sDO', 'dateOrder');
+  $('#bSaveLists').onclick = () => {
+    v.querySelectorAll('[data-list]').forEach(t => S.lists[t.dataset.list] = [...new Set(t.value.split('\n').map(x => x.trim()).filter(Boolean))]);
+    const mt = []; let bad = false;
+    $('#sMoves').value.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => { const [n, sg] = line.split('|').map(x => x.trim()); const sign = sg && sg.startsWith('-') ? -1 : sg && (sg.startsWith('+') || sg === '1') ? 1 : 0; if (!n || !sign) bad = true; else mt.push({name: n, sign}); });
+    if (bad || !mt.length) return alertBox('Each movement type needs a name, a "|" and +1 or -1, e.g. "Opening stock | +1".');
+    const used = new Set(S.movements.map(x => x.type)), missing = [...used].filter(t => !mt.some(x => x.name === t));
+    if (missing.length) return alertBox(`These movement types are used by existing movements and can't be removed: ${missing.join(', ')}`);
+    S.moveTypes = mt; save(); toast('Lists saved');
+  };
+  $('#bBackup').onclick = doBackup;
+  $('#bRestore').onclick = () => pickFile('restore');
+  v.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pickFile(b.dataset.i));
+  const opts = () => ({calc: $('#xCalc').checked, from: $('#xFrom').value, to: $('#xTo').value});
+  v.querySelectorAll('[data-x]').forEach(b => b.onclick = () => exportCSV([b.dataset.x], opts()));
+  $('#xAll').onclick = () => exportCSV(['products', 'movements', 'sales'], opts());
+  $('#bErase').onclick = eraseAll;
+}
+let FILE_MODE = null;
+function pickFile(mode){ FILE_MODE = mode; const f = $('#fileIn'); f.value = ''; f.onchange = () => { if (f.files[0]) readFile(f.files[0]); }; f.click(); }
+function readFile(file){
+  const r = new FileReader();
+  r.onload = () => { const text = String(r.result).replace(/^﻿/, ''); if (FILE_MODE === 'restore') doRestore(text); else importCSV(FILE_MODE, text); };
+  r.readAsText(file);
+}
+async function deliverFiles(files){
+  const objs = files.map(f => new File([f.text], f.name, {type: f.type}));
+  if (navigator.canShare && navigator.maxTouchPoints > 0 && navigator.canShare({files: objs})) {
+    try { await navigator.share({files: objs}); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  for (const o of objs){ const a = document.createElement('a'); a.href = URL.createObjectURL(o); a.download = o.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  return true;
+}
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+async function doBackup(){
+  const data = JSON.stringify({app: 'ura-cashmere-sales-stock', appVersion: APP_VERSION, exportedAt: new Date().toISOString(), data: {...S, cart: S.cart}}, null, 1);
+  if (await deliverFiles([{name: `URA_backup_${stamp()}.json`, type: 'application/json', text: data}])) { S.lastBackup = new Date().toISOString(); save(); if (TAB === 'settings') renderSettings(); toast('Backup file created'); }
+}
+async function doRestore(text){
+  let d; try { d = JSON.parse(text); } catch (e) { return alertBox('This is not a valid backup file.'); }
+  if (!d || d.app !== 'ura-cashmere-sales-stock' || !d.data) return alertBox('This file is not a backup from this app.');
+  const x = d.data;
+  if (!await confirmBox(`Restore the backup from ${new Date(d.exportedAt).toLocaleString()}?\n${(x.products||[]).length} products, ${(x.movements||[]).length} movements, ${(x.sales||[]).length} sales lines.\n\nThis REPLACES everything currently in the app.`, 'Replace and restore', true)) return;
+  localStorage.setItem(KEY, JSON.stringify(x)); S = loadState(); S.lastBackup = d.exportedAt; save();
+  $('#brandName').textContent = S.settings.shopName || 'URA Cashmere'; toast('Backup restored'); render();
+}
+async function eraseAll(){
+  const m = openModal(`<h2>Erase all data</h2><p>This deletes every product, stock movement and sale stored in this app on this device. Make a backup first if you might need it.</p>
+    <label class="f"><span>Type ERASE to confirm</span><input id="erIn" autocapitalize="characters"></label>
+    <div class="actions"><button class="btn" data-a="c">Cancel</button><button class="btn danger" data-a="e">Erase everything</button></div>`);
+  m.querySelector('[data-a=c]').onclick = closeModal;
+  m.querySelector('[data-a=e]').onclick = () => { if (m.querySelector('#erIn').value.trim() !== 'ERASE') return alertBox('Type ERASE in capitals.'); S = blankState(); save(); closeModal(); toast('All data erased'); render(); };
+}
+
+/* ---- CSV ---- */
+const COLS = {
+  products: [['SKU','sku'],['Product Name','name'],['Category','category'],['Product Type','type'],['Color','color'],['Size','size'],['Material / Blend','material'],['Collection / Season','collection'],['Supplier','supplier'],['Unit Cost','cost','n'],['Retail Price','price','n'],['Reorder Level','reorder','n'],['Status','status'],['Notes','notes'],
+    ['Net Stock In','=in'],['Units Sold','=sold'],['On Hand','=oh'],['Stock Value @ Cost','=vc'],['Stock Value @ Retail','=vr'],['Gross Margin % @ Full Price','=gm'],['Stock Alert','=al']],
+  movements: [['Date','date'],['SKU','sku'],['Product Name','=name'],['Movement Type','type'],['Qty','qty','n'],['Signed Qty','=signed'],['Unit Cost Paid','unitCost','n'],['Total Cost','=total'],['Supplier / Counterparty','counterparty'],['Invoice / Ref #','ref'],['Notes','notes']],
+  sales: [['Date','date'],['Order / Receipt #','order'],['SKU','sku'],['Product Name','=name'],['Category','=category'],['Qty','qty','n'],['List Price (auto)','=list'],['Price Override','priceOverride','n'],['Unit Price Used','=used'],['Gross Sales','=gross'],['Discount %','discPct','%'],['Extra Discount Amount','discAmt','n'],['Total Discount','=disc'],['Net Revenue','=net'],['Unit Cost (auto)','=cost'],['COGS','=cogs'],['Gross Profit','=gp'],['Margin %','=margin'],['Channel','channel'],['Payment Method','payment'],['Channel / Payment Fees','fees','n'],['Customer (optional)','customer'],['Notes','notes'],['Month (auto)','=month']]
+};
+const FILE_NAMES = {products: 'Products', movements: 'Stock_Movements', sales: 'Sales'};
+function csvNum(n){ if (n === null || n === undefined || n === '' || isNaN(n)) return ''; let s = String(r2(Number(n) * 1e6) / 1e6); if (S.settings.csvSep === ';') s = s.replace('.', ','); return s; }
+function csvCell(v){ if (v === null || v === undefined) return ''; let s = String(v); if (/["\n\r,;]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"'; return s; }
+function buildCSV(kind, opt){
+  const sep = S.settings.csvSep || ',', cols = COLS[kind], pm = prodBySku(), st = stockMap();
+  let rows = kind === 'products' ? [...S.products].sort((a, b) => (a.name||'').localeCompare(b.name||'') || a.sku.localeCompare(b.sku))
+    : kind === 'movements' ? [...S.movements].sort((a, b) => a.date.localeCompare(b.date))
+    : S.sales.filter(s => (!opt.from || s.date >= opt.from) && (!opt.to || s.date <= opt.to)).sort((a, b) => a.date.localeCompare(b.date) || String(a.order).localeCompare(String(b.order)));
+  const calc = (r, k) => {
+    if (kind === 'products'){ const x = st[r.sku] || {in:0, sold:0, oh:0}, c = num(r.cost), p = num(r.price);
+      return {in: x.in, sold: x.sold, oh: x.oh, vc: c === null ? '' : x.oh * c, vr: p === null ? '' : x.oh * p, gm: p && c !== null ? `${csvNum(r2(((p - c) / p) * 100))}%` : '', al: alertOf(r, x.oh).t}[k]; }
+    if (kind === 'movements'){ const s = moveSign(r.type) * (num(r.qty) || 0); return {name: pm[r.sku]?.name || '!! SKU not in Products', signed: s, total: num(r.unitCost) === null ? '' : (num(r.qty) || 0) * num(r.unitCost)}[k]; }
+    const x = lineCalc(r), p = pm[r.sku] || {};
+    return {name: p.name || '!! SKU not in Products', category: p.category || '', list: x.list, used: x.used, gross: x.gross, disc: x.disc, net: x.net, cost: x.cost, cogs: x.cogs, gp: x.gp, margin: x.net && x.gp !== null ? `${csvNum(r2(x.gp / x.net * 100))}%` : '', month: r.date ? r.date.slice(0, 7) + '-01' : ''}[k];
+  };
+  const out = [cols.map(c => csvCell(c[0])).join(sep)];
+  for (const r of rows){
+    out.push(cols.map(([h, f, t]) => {
+      if (f[0] === '=') { if (!opt.calc) return ''; const v = calc(r, f.slice(1)); return typeof v === 'number' ? csvNum(v) : csvCell(v); }
+      let v = r[f];
+      if (kind === 'sales' && f === 'priceOverride'){ // keep the price actually charged even if the product's list price changed later
+        const cur = num(pm[r.sku]?.price), x = lineCalc(r); if (v === null || v === undefined) v = (x.list !== null && x.list !== cur) ? x.list : null; }
+      if (t === 'n') return csvNum(num(v));
+      if (t === '%') return num(v) === null ? '' : `${csvNum(num(v))}%`;
+      return csvCell(v);
+    }).join(sep));
+  }
+  return '﻿' + out.join('\r\n') + '\r\n';
+}
+async function exportCSV(kinds, opt){
+  const empty = kinds.filter(k => !(k === 'products' ? S.products : k === 'movements' ? S.movements : S.sales).length);
+  if (empty.length === kinds.length) return alertBox('Nothing to export yet.');
+  const files = kinds.filter(k => !empty.includes(k) || kinds.length === 1).map(k => ({name: `URA_${FILE_NAMES[k]}_${stamp()}.csv`, type: 'text/csv', text: buildCSV(k, opt)}));
+  if (await deliverFiles(files)) toast(`${files.length} file${files.length > 1 ? 's' : ''} exported`);
+}
+function parseCSV(text){
+  const first = text.split(/\r?\n/)[0] || ''; let inQ = false, commas = 0, semis = 0, tabs = 0;
+  for (const ch of first){ if (ch === '"') inQ = !inQ; else if (!inQ){ if (ch === ',') commas++; if (ch === ';') semis++; if (ch === '\t') tabs++; } }
+  const sep = tabs > commas && tabs > semis ? '\t' : semis > commas ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep){ row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return {sep, rows: rows.filter(r => r.some(c => c.trim() !== ''))};
+}
+function parseNumIn(s, sep){
+  s = String(s ?? '').trim().replace(/[^\d.,\-%()]/g, ''); if (!s) return null;
+  let neg = false; if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  const isPct = s.endsWith('%'); s = s.replace('%', '');
+  if (s.includes(',') && s.includes('.')) { if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); }
+  else if (s.includes(',')) s = sep === ';' || /,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+  let n = Number(s); if (isNaN(n)) return null; if (neg) n = -n;
+  return {n, isPct};
+}
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseDateIn(s){
+  s = String(s || '').trim(); if (!s) return null; let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  if ((m = s.match(/^(\d{1,2})[-\s/]([A-Za-z]{3})[A-Za-z]*[-\s/,]*(\d{2,4})$/))) { const mo = MONTHS.indexOf(m[2].toLowerCase()); if (mo >= 0) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(mo + 1)}-${pad(m[1])}`; }
+  if ((m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$/))) { let [_, a, b, y] = m; if (y.length === 2) y = '20' + y; const [d, mo] = S.settings.dateOrder === 'MDY' ? [b, a] : [a, b]; if (+mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31) return `${y}-${pad(mo)}-${pad(d)}`; }
+  if (/^\d{5}$/.test(s)) { const d = new Date(Date.UTC(1899, 11, 30) + Number(s) * 86400000); return d.toISOString().slice(0, 10); }
+  return null;
+}
+async function importCSV(kind, text){
+  const {sep, rows} = parseCSV(text);
+  const norm = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+  let hi = rows.findIndex(r => r.map(norm).includes('sku'));
+  if (hi < 0) return alertBox('Could not find the header row (it needs a "SKU" column). Export the sheet from the workbook as CSV and try again.');
+  const head = rows[hi].map(norm), cols = COLS[kind].filter(c => c[1][0] !== '=');
+  const idx = {}; for (const [h, f, t] of cols) { const i = head.indexOf(norm(h)); if (i >= 0) idx[f] = {i, t}; }
+  const data = rows.slice(hi + 1);
+  const get = (r, f) => idx[f] ? String(r[idx[f].i] ?? '').trim() : '';
+  const getN = (r, f) => { const v = parseNumIn(get(r, f), sep); return v ? v.n : null; };
+  const isExample = r => r.some(c => /EXAMPLE - delete this row/i.test(c));
+  const known = new Set(S.products.map(p => p.sku));
+  let add = 0, upd = 0, skipEx = 0, skipUnknown = [], errs = [];
+  const now = new Date().toISOString();
+  const work = [];
+  for (const [n, r] of data.entries()){
+    if (isExample(r)) { skipEx++; continue; }
+    const sku = get(r, 'sku'); if (!sku) continue;
+    if (kind === 'products'){
+      const o = {}; for (const [h, f, t] of cols) { if (!idx[f]) continue; o[f] = t === 'n' ? (getN(r, f) ?? '') : get(r, f); }
+      if (!o.name) { errs.push(`Row ${hi + n + 2}: no product name`); continue; }
+      work.push(() => { const ex = S.products.find(p => p.sku === sku); if (ex) { Object.assign(ex, o); upd++; } else { S.products.push({id: uid(), status: 'Active', notes: '', createdAt: now, ...o, sku}); add++; } rememberLists(o); });
+      known.add(sku);
+    } else {
+      if (!known.has(sku)) { skipUnknown.push(sku); continue; }
+      const date = parseDateIn(get(r, 'date')); if (!date) { errs.push(`Row ${hi + n + 2}: date "${get(r, 'date')}" not understood`); continue; }
+      const qty = getN(r, 'qty'); if (qty === null || qty === 0) { errs.push(`Row ${hi + n + 2}: no quantity`); continue; }
+      if (kind === 'movements'){
+        const type = get(r, 'type'); if (!S.moveTypes.some(t => t.name === type)) { errs.push(`Row ${hi + n + 2}: unknown movement type "${type}"`); continue; }
+        work.push(() => { S.movements.push({id: uid(), createdAt: now, date, sku, type, qty: Math.abs(qty), unitCost: getN(r, 'unitCost'), counterparty: get(r, 'counterparty'), ref: get(r, 'ref'), notes: get(r, 'notes')}); add++; });
+      } else {
+        const dp = parseNumIn(get(r, 'discPct'), sep); const discPct = dp ? (dp.isPct || dp.n > 1 ? dp.n : dp.n * 100) : null;
+        const p = S.products.find(x => x.sku === sku) || work.length && null;
+        work.push(() => { const pr = S.products.find(x => x.sku === sku); S.sales.push({id: uid(), createdAt: now, date, order: get(r, 'order'), sku, qty, priceOverride: getN(r, 'priceOverride'), listPrice: num(pr?.price), unitCost: num(pr?.cost),
+          discPct, discAmt: getN(r, 'discAmt'), channel: get(r, 'channel'), payment: get(r, 'payment'), fees: getN(r, 'fees'), customer: get(r, 'customer'), notes: get(r, 'notes')});
+          addToList('channels', get(r, 'channel')); addToList('paymentMethods', get(r, 'payment')); add++; });
+      }
+    }
+  }
+  if (!work.length) return alertBox(`Nothing to import.${skipEx ? ` ${skipEx} example rows skipped.` : ''}${skipUnknown.length ? `\nSKUs not found in products: ${[...new Set(skipUnknown)].slice(0, 10).join(', ')}` : ''}${errs.length ? '\n' + errs.slice(0, 8).join('\n') : ''}`);
+  const label = {products: 'products', movements: 'stock movements', sales: 'sales lines'}[kind];
+  const msg = `Import ${work.length} ${label}?${kind !== 'products' ? '\nThey will be ADDED to the ones already in the app, so don\'t import the same file twice.' : ''}${skipEx ? `\n${skipEx} example rows will be skipped.` : ''}${skipUnknown.length ? `\n${skipUnknown.length} rows skipped because the SKU is not in Products: ${[...new Set(skipUnknown)].slice(0, 6).join(', ')}` : ''}${errs.length ? `\n${errs.length} rows have problems and will be skipped:\n${errs.slice(0, 6).join('\n')}` : ''}`;
+  if (!await confirmBox(msg, 'Import')) return;
+  work.forEach(f => f()); save();
+  toast(kind === 'products' ? `${add} added, ${upd} updated` : `${add} ${label} imported`); render();
+}
+
+/* ---------------- banner, offline, start ---------------- */
+function updateBanner(){
+  const b = $('#banner'); const has = S.sales.length || S.movements.length;
+  const days = S.lastBackup ? (Date.now() - new Date(S.lastBackup)) / 864e5 : Infinity;
+  if (has && days > 7) { b.style.display = 'block'; b.innerHTML = `${S.lastBackup ? `Last backup was ${Math.floor(days)} days ago.` : 'You have not made a backup yet.'} Your data lives only on this device. <button class="btn sm" id="bannerBk">Back up now</button>`; $('#bannerBk').onclick = doBackup; }
+  else b.style.display = 'none';
+}
+function netStatus(){ $('#offline').textContent = navigator.onLine ? '' : 'Offline · data is saved on this device'; }
+window.addEventListener('online', netStatus); window.addEventListener('offline', netStatus);
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+$('#brandName').textContent = S.settings.shopName || 'URA Cashmere';
+netStatus(); updateBanner(); go(S.products.length ? 'sell' : 'stock');
+</script>
+</body>
+</html>
